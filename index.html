@@ -885,7 +885,7 @@ function doBtn(id,ds){const b={id,dataset:ds};if(id==='skip'&&!NET)setTimeout(()
   else if(b.dataset.yn){const k=b.dataset.yn,v=b.dataset.v==='1';if(!!S.res[k]!==v){S.res[k]=v;P().pts=(P().pts||0)+(v?.5:-.5);save();updMarks();drawScore()}}
   else if(b.id==='djGo'){S.phase='dj';save();render();wantAuto=S.card;maybeAuto()}
   else if(b.id==='backDj'){S.phase='cover';S.back=true;save();render();window.scrollTo({top:0,behavior:'smooth'});handoff({kick:'Para escuchar de nuevo',title:`Celular a ${DJN()}`,btn:`Soy ${DJN()}`,color:COLORS[DJI()],ok:()=>doBtn('djGo',{})})}
-  else if(b.id==='djPass'){S.back=false;S.phase='listen';save();render();window.scrollTo({top:0,behavior:'smooth'});handoff({kick:'Listo',title:`Celular a ${P().n}`,btn:`Soy ${P().n}`})}
+  else if(b.id==='djPass'){S.back=false;S.phase='listen';save();render();window.scrollTo({top:0,behavior:'smooth'})}
   else if(b.id==='next')nextTurn();
 }
 function renderEnd(){setTimeout(()=>{if(!$('end').classList.contains('hidden')){confetti(140);setTimeout(()=>confetti(90),500)}},250);
