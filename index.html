@@ -623,7 +623,7 @@ const playsTxt=()=>S.plays?`Escuchada ${S.plays} ${S.plays===1?'vez':'veces'} ·
 function updateSpotify(){const b=$('playBtn');if(!b)return;if(NET&&NET.me!==S.cur&&S.phase!=='reveal'){remoteLabel();return}const i=S.card,u=PREV[i];
   b.disabled=!u;setPlayLabel();if(!u)b.textContent=pending[i]?'Cargando canción…':'Sin fragmento';
   const rb=$('replayBtn');if(rb)rb.disabled=!u;
-  $('spNote').textContent=u?(S.phase==='dj'?'Vos decidís cuántas veces la escuchan y cuánto dura.':''):pending[i]?'Buscando la canción…':(netFails>2&&!Object.values(PREV).some(Boolean))?'No se pudo cargar música en esta página. Jugá desde musica.luguy.app':(S.phase==='dj'?'Esta canción no tiene fragmento: ponela en Spotify desde acá.':'Esta canción no tiene fragmento: que alguien de otro equipo la ponga en Spotify sin mostrar la pantalla.')}
+  $('spNote').textContent=u?(S.phase==='dj'?'Vos decidís cuántas veces la escuchan y cuánto dura.':''):pending[i]?'Buscando la canción…':(netFails>2&&!Object.values(PREV).some(Boolean))?'No se pudo cargar música en esta página. Jugá desde musica.maestro.luguy.app':(S.phase==='dj'?'Esta canción no tiene fragmento: ponela en Spotify desde acá.':'Esta canción no tiene fragmento: que alguien de otro equipo la ponga en Spotify sin mostrar la pantalla.')}
 
 /* ---------- setup ---------- */
 let names=['',''];
@@ -1029,7 +1029,7 @@ function clientRecv(d){if(!d||!NET)return;
 function drawLobby(){if(!NET||$('lobby').classList.contains('hidden'))return;
   $('lbCode').textContent=NET.code;
   const counts=NET.host?teamCounts():(NET.teams||[]);
-  $('lbHelp').textContent=NET.host?(NET.status==='ok'?'Pasales este código: en su celular abren musica.luguy.app, tocan “Unirme” y lo escriben. Importante: vos creaste la partida, así que dejá esta app abierta hasta el final (la pantalla queda prendida sola).':NET.status==='lost'?'No hay conexión a internet. Reintentando…':'Preparando la partida…'):(NET.status==='ok'?'Conectado a la partida.':'Conectando…');
+  $('lbHelp').textContent=NET.host?(NET.status==='ok'?'Pasales este código: en su celular abren musica.maestro.luguy.app, tocan “Unirme” y lo escriben. Importante: vos creaste la partida, así que dejá esta app abierta hasta el final (la pantalla queda prendida sola).':NET.status==='lost'?'No hay conexión a internet. Reintentando…':'Preparando la partida…'):(NET.status==='ok'?'Conectado a la partida.':'Conectando…');
   $('lbTeams').innerHTML=(NET.names||[]).map((n,i)=>`<button data-team="${i}" class="${NET.me===i?'on':''}" style="--pc:${COLORS[i]}" aria-pressed="${NET.me===i}"><b><span class="dot" style="--pc:${COLORS[i]}"></span>${esc(n)}</b><small>${counts[i]||0} celular${(counts[i]||0)===1?'':'es'}${NET.me===i?' · vos':''}</small></button>`).join('');
   const total=NET.host?1+NET.conns.length:null;
   $('lbStart').classList.toggle('hidden',!NET.host);$('lbStart').disabled=NET.me==null||NET.status!=='ok';
