@@ -98,7 +98,7 @@ header{padding-top:max(22px,env(safe-area-inset-top))}main{padding-bottom:max(60
 .rail::-webkit-scrollbar{display:none}
 .slide{flex:none;width:min(300px,80vw);scroll-snap-align:center;transition:transform .25s,opacity .25s;opacity:.55;transform:scale(.9)}
 .slide.cur{opacity:1;transform:none}.slide .card .t{font-size:clamp(18px,5vw,22px)}.slide .card .y{font-size:clamp(64px,18vw,84px)}.slide .card .a{font-size:clamp(15px,4vw,18px)}
-.slide .gapnote{text-align:center;color:var(--mute);font-size:14px;margin-top:10px}
+.slide .gapnote{text-align:center;color:var(--mute);font-size:14px;margin-top:10px;display:flex;flex-direction:column;gap:2px;line-height:1.3}.slide .gapnote b{color:var(--fg,#fff);font-weight:700}
 .rail.placing{padding-inline:calc(50% - 48px)}
 .gapslide{flex:none;width:96px;scroll-snap-align:center;padding:0}
 .gapslide button{width:100%;height:min(300px,80vw);border-radius:14px;background:transparent;border:2px dashed #4a5062;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;font-size:13px;line-height:1.2}
@@ -984,12 +984,17 @@ function drawView(){
   $('vTitle').textContent=S.mode==='shared'?'Línea de todos':`Línea de ${S.players[V.who].n}`;
   $('vSub').textContent=L.length?`${L.length} carta${L.length===1?'':'s'} · de ${ys[0]} a ${ys[ys.length-1]} · deslizá para recorrerla`:'Todavía no hay cartas.';
   const pl=placing();
-  $('rail').innerHTML=(pl?gapSlide(0,ys):'')+L.map((x,k)=>`<div class="slide" data-k="${k}">${cardFace(x)}<p class="gapnote">${k===0?'Primera carta':(ys[k]-ys[k-1]===0?'Mismo año que la anterior':`${ys[k]-ys[k-1]} año${ys[k]-ys[k-1]===1?'':'s'} después`)}</p></div>`+(pl?gapSlide(k+1,ys):'')).join('');
+  $('rail').innerHTML=(pl?gapSlide(0,ys):'')+L.map((x,k)=>`<div class="slide" data-k="${k}">${cardFace(x)}<p class="gapnote">${gapNote(ys,k)}</p></div>`+(pl?gapSlide(k+1,ys):'')).join('');
   $('vBar').classList.toggle('hidden',!pl);$('rail').classList.toggle('placing',!!pl);markGaps();if(typeof setPlayLabel==='function')setPlayLabel();$('vPlay').classList.toggle('hidden',!!(NET||S.dj));
   let r='',dec=null;L.forEach((x,k)=>{const d=Math.floor(ys[k]/10)*10;if(d!==dec){dec=d;r+=`<span class="dec">${String(d).slice(2)}s</span>`}r+=`<button data-k="${k}">${ys[k]}</button>`});
   $('ruler').innerHTML=r;V.idx=Math.min(V.idx,Math.max(0,L.length-1));requestAnimationFrame(()=>goTo(V.idx,false));markView();
 }
 function placing(){return S&&(S.phase==='listen'||S.phase==='chalpick')&&mine()&&vLine()===lineFor(S.cur)}
+function gapNote(ys,k){const n=ys.length;if(n===1)return'Única carta de la línea';
+  const yrs=d=>`${d} año${d===1?'':'s'}`;
+  const prev=k===0?'Es la más vieja de la línea':ys[k]===ys[k-1]?'Mismo año que la anterior':`<b>${yrs(ys[k]-ys[k-1])} más</b> que la anterior (${ys[k-1]})`;
+  const next=k===n-1?'Es la más nueva de la línea':ys[k]===ys[k+1]?'Mismo año que la siguiente':`<b>${yrs(ys[k+1]-ys[k])} menos</b> que la siguiente (${ys[k+1]})`;
+  return`<span>${prev}</span><span>${next}</span>`}
 function gapSlide(g,ys){const n=ys.length,lab=n===0?'Primera carta':g===0?`Antes de ${ys[0]}`:g===n?`Después de ${ys[n-1]}`:`Entre ${ys[g-1]} y ${ys[g]}`;
   return`<div class="gapslide" data-g="${g}"><button data-g="${g}" aria-label="Colocar: ${lab}"><b>+</b>${lab}</button></div>`}
 function markGaps(){if(!placing())return;const ch=S.phase==='chalpick';
