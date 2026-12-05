@@ -420,6 +420,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
   <div class="box">
     <p class="note" style="margin:0">Código de la partida</p>
     <p class="code" id="lbCode"></p>
+    <button class="pri hidden" id="lbShare">Mandar link de la partida</button>
     <p class="note" id="lbHelp"></p>
     <label>¿De qué equipo sos?</label>
     <div id="lbTeams" class="teams"></div>
@@ -995,14 +996,14 @@ function clientConnect(){if(!NET)return;const p=NET.peer;NET.status='connecting'
   c.on('open',()=>{opened=true;NET.ever=true;NET.status='ok';netErr('');if(NET.me!=null)c.send({t:'team',i:NET.me});drawNet();drawLobby()});
   c.on('data',d=>clientRecv(d));
   c.on('close',()=>{if(!NET||NET.conn!==c)return;NET.status='lost';drawNet();NET.rt=setTimeout(()=>NET&&clientConnect(),2500)});
-  setTimeout(()=>{if(NET&&NET.conn===c&&!opened){try{c.close()}catch(e){}if(!NET.ever){netErr('No encontramos una partida con ese código. Revisalo o pedile al que la creó que tenga la app abierta.');netLeave(false);show('setup')}else{NET.status='lost';drawNet();clientConnect()}}},9000)}
+  setTimeout(()=>{if(NET&&NET.conn===c&&!opened){try{c.close()}catch(e){}if(!NET.ever){const cd=NET.code;netLeave(false);show('setup');try{setPlay('join');$('joinCode').value=cd}catch(x){}netErr('No encontramos una partida con ese código. Revisalo o pedile al que la creó que tenga la app abierta.')}else{NET.status='lost';drawNet();clientConnect()}}},9000)}
 async function netJoin(code){unlockAudio();netErr('');code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){netErr('El código tiene 4 letras o números.');return}
   try{await loadPeer()}catch(e){netErr('No se pudo cargar el modo online. Revisá la conexión a internet.');return}
   let me=null;try{const s=JSON.parse(localStorage.getItem(NKEY));if(s&&s.code===code)me=s.me}catch(e){}netLeave(false);S=null;
   NET={host:false,code,me,names:[],teams:[],status:'connecting'};$('netErr').textContent='Conectando…';
   const p=new Peer(undefined,PEER_OPTS);NET.peer=p;
   p.on('open',()=>clientConnect());
-  p.on('error',e=>{if(!NET)return;if(e.type==='peer-unavailable'&&!NET.ever){netErr('No encontramos una partida con ese código. Revisalo o pedile al que la creó que tenga la app abierta.');netLeave(false);show('setup')}
+  p.on('error',e=>{if(!NET)return;if(e.type==='peer-unavailable'&&!NET.ever){const cd=NET.code;netLeave(false);show('setup');try{setPlay('join');$('joinCode').value=cd}catch(x){}netErr('No encontramos una partida con ese código. Revisalo o pedile al que la creó que tenga la app abierta.')}
     else if(e.type==='peer-unavailable'){NET.status='lost';drawNet();clearTimeout(NET.rt);NET.rt=setTimeout(()=>NET&&clientConnect(),3000)}
     else if(!NET.ever&&(e.type==='network'||e.type==='server-error'||e.type==='browser-incompatible')){netErr('No se pudo conectar. Revisá la conexión a internet.');netLeave(false);show('setup')}});
   p.on('disconnected',()=>{setTimeout(()=>{try{if(NET&&NET.peer===p&&p.disconnected&&!p.destroyed)p.reconnect()}catch(e){}},1500)})}
@@ -1029,10 +1030,10 @@ function clientRecv(d){if(!d||!NET)return;
 function drawLobby(){if(!NET||$('lobby').classList.contains('hidden'))return;
   $('lbCode').textContent=NET.code;
   const counts=NET.host?teamCounts():(NET.teams||[]);
-  $('lbHelp').textContent=NET.host?(NET.status==='ok'?'Pasales este código: en su celular abren musica.maestro.luguy.app, tocan “Unirme” y lo escriben. Importante: vos creaste la partida, así que dejá esta app abierta hasta el final (la pantalla queda prendida sola).':NET.status==='lost'?'No hay conexión a internet. Reintentando…':'Preparando la partida…'):(NET.status==='ok'?'Conectado a la partida.':'Conectando…');
+  $('lbHelp').textContent=NET.host?(NET.status==='ok'?'Mandales el link: lo abren y eligen su equipo, sin escribir nada. También pueden tocar “Unirme” y poner el código. Vos creaste la partida: dejá esta app abierta hasta el final (la pantalla queda prendida sola).':NET.status==='lost'?'No hay conexión a internet. Reintentando…':'Preparando la partida…'):(NET.status==='ok'?'Conectado a la partida.':'Conectando…');
   $('lbTeams').innerHTML=(NET.names||[]).map((n,i)=>`<button data-team="${i}" class="${NET.me===i?'on':''}" style="--pc:${COLORS[i]}" aria-pressed="${NET.me===i}"><b><span class="dot" style="--pc:${COLORS[i]}"></span>${esc(n)}</b><small>${counts[i]||0} celular${(counts[i]||0)===1?'':'es'}${NET.me===i?' · vos':''}</small></button>`).join('');
   const total=NET.host?1+NET.conns.length:null;
-  $('lbStart').classList.toggle('hidden',!NET.host);$('lbStart').disabled=NET.me==null||NET.status!=='ok';
+  $('lbStart').classList.toggle('hidden',!NET.host);$('lbShare').classList.toggle('hidden',!NET.host||NET.status!=='ok');$('lbStart').disabled=NET.me==null||NET.status!=='ok';
   $('lbWait').textContent=NET.me==null?'Tocá tu equipo.':NET.host?`${total} celular${total===1?'':'es'} conectado${total===1?'':'s'}. Cuando estén todos, empezá la partida.`:'Listo. Esperá a que el que creó la partida la empiece.'}
 $('lbTeams').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(!b||!NET)return;NET.me=+b.dataset.team;
   try{localStorage.setItem(NKEY,JSON.stringify({code:NET.code,me:NET.me,host:NET.host}))}catch(x){}
@@ -1058,6 +1059,10 @@ function setPlay(m){PLAY=m;try{localStorage.setItem('mm-play',m)}catch(e){}
 document.querySelector('.playmode').addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)setPlay(b.dataset.play)});
 document.querySelector('.playmode').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const o=['local','host','join'],i=o.indexOf(PLAY),n=o[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:2))%3];setPlay(n);document.querySelector(`.playmode [data-play="${n}"]`).focus()});
 setPlay(PLAY);
+function gameLink(){return location.origin+location.pathname+'?p='+NET.code}
+$('lbShare').onclick=async()=>{if(!NET)return;const url=gameLink(),text=`¡Vení a jugar Música Maestro! Entrá acá y elegí tu equipo:`;
+  if(navigator.share){try{await navigator.share({title:'Música Maestro',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiado. Pegalo en el grupo.')}catch(e){prompt('Copiá este link:',url)}};
 $('netJoin').onclick=()=>netJoin($('joinCode').value);
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin($('joinCode').value)});
 function drawRejoin(){let s=null;try{s=JSON.parse(localStorage.getItem(NKEY))}catch(e){}
@@ -1071,6 +1076,8 @@ function drawNet(){const b=$('netBar');if(!b)return;if(NET&&lastNetSt&&lastNetSt
   b.innerHTML=`<i></i><span>${NET.status==='ok'?'Online':'Reconectando…'} · <b>${NET.code}</b> · ${team}${peers}</span>`}
 
 (function boot(){let ns=null;try{ns=JSON.parse(localStorage.getItem(NKEY))}catch(e){}
+  let lk=null;try{const q=new URLSearchParams(location.search).get('p');if(q){lk=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);history.replaceState(null,'',location.pathname)}}catch(e){}
+  if(lk&&lk.length===4&&!(ns&&ns.host&&ns.code===lk)){try{localStorage.setItem('mm-intro','1')}catch(e){}show('lobby');NET=null;$('lbCode').textContent=lk;$('lbHelp').textContent='Entrando a la partida…';$('lbTeams').innerHTML='';$('lbWait').textContent='';$('lbStart').classList.add('hidden');$('lbShare').classList.add('hidden');netJoin(lk);return}
   const g=load();
   if(ns&&!ns.host&&ns.code){show('lobby');netJoin(ns.code);$('lbCode').textContent=ns.code;$('lbHelp').textContent='Volviendo a la partida…';return}
   if(g&&g.players&&g.phase&&g.phase!=='over'&&g.card!=null){S=g;if(S.net)netHostResume();show('game');resolveLink(S.card);if(!S.net&&S.phase==='cover')turnIntro();return}
