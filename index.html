@@ -370,7 +370,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
 .rail .slide.twin{margin-left:calc(-1 * var(--rgap) + 4px);transform-origin:left center}
 .rail .slide.twinA{transform-origin:right center}.rail .slide.twin.twinA{transform-origin:center}
 .tl-entry.twin .card{margin-left:3px}
-.extlinks{margin:18px 0 4px}.extlinks .note{margin:0 0 8px}.extrow{display:flex;flex-wrap:wrap;gap:10px}
+.extlinks{margin:18px 0 4px}#extNotes .note{margin:0 0 10px!important}#extNotes .note:empty{display:none}.extlinks .note{margin:0 0 8px}.extrow{display:flex;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
@@ -476,7 +476,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
   <p class="railhint" id="railHint" aria-hidden="true"><span>‹</span> Hay más años a los dos lados <span>›</span></p>
   <div id="bigSlot"></div>
   <div class="placebar hidden" id="placeBar"><p id="placeMsg"></p><button class="pri" id="place" disabled>Colocar la carta acá</button></div>
-  <div class="extlinks hidden" id="extLinks"><p class="note">Escuchar la canción completa</p><div class="extrow" id="extRow"></div></div>
+  <div class="extlinks hidden" id="extLinks"><div id="extNotes"></div><p class="note" id="extLab">Escuchar la canción completa</p><div class="extrow" id="extRow"></div></div>
   <div class="row"><button class="sec" id="finish">Ver resultado</button></div>
 </section>
 
@@ -906,7 +906,7 @@ function render(){const y0=scrollY;
   if(S.phase==='listen'){$('place').disabled=S.pick===null;
     $('placeMsg').textContent=S.pick===null?'Tocá un “+” en la línea para elegir dónde va la carta.':`Va ${whereText(tl,S.pick)}. ¿La colocás?`}
   const pickable=(S.phase==='listen'||S.phase==='chalpick')&&!watcher;
-  {const row=$('extRow');row.innerHTML='';for(const a of $('acts').querySelectorAll('a.btn.sp,a.btn.yt'))row.appendChild(a);$('extLinks').classList.toggle('hidden',!row.children.length)}
+  {const row=$('extRow'),nt=$('extNotes');row.innerHTML='';nt.innerHTML='';for(const a of $('acts').querySelectorAll('a.btn.sp,a.btn.yt'))row.appendChild(a);for(const e of $('acts').querySelectorAll('#spNote,.note.judge'))nt.appendChild(e);$('extLab').classList.toggle('hidden',!row.children.length);$('extLinks').classList.toggle('hidden',!row.children.length&&!nt.children.length)}
   let h='';for(let g=0;g<=tl.length;g++){
     const live=S.phase!=='reveal',sel=live&&S.pick===g,ch=live&&S.chal&&S.chal.gap===g;
     const dis=!pickable||(S.phase==='chalpick'&&g===S.pick);
