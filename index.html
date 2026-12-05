@@ -350,6 +350,14 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
 #rules{margin-top:18px}#cfgBox .row .pri{flex:1;min-height:54px;font-size:18px}
 @media(max-width:560px){#setup .playmode{grid-template-columns:repeat(3,1fr);gap:6px}#setup .playmode button{padding:10px;align-items:center;text-align:center;min-height:68px;justify-content:center}#setup .playmode button b{font-size:15px}#setup .playmode button span{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.extras[open] .exbody{animation:none}.extras .exT::after{transition:none}}
+.lbmore{margin:10px 0 4px}.lbmore .note{margin:6px 0}
+.tlinks{display:flex;flex-wrap:wrap;gap:8px}
+.tlinks button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;background:#0b0d13;border:1px solid var(--line);color:var(--fg,#fff);font-weight:600}
+.tlinks .dot{width:10px;height:10px;border-radius:50%;background:var(--pc)}
+.qrbox{display:flex;align-items:center;gap:14px;margin-top:12px}
+#lbQR{flex:none;width:132px;height:132px;padding:8px;background:#fff;border-radius:12px}#lbQR svg{width:100%;height:100%;display:block}
+.qrbox .note{margin:0}
+#instBtn{display:block;margin:16px auto 0}
 </style>
 </head>
 <body>
@@ -359,7 +367,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
   <details class="mobile-menu" id="mobileMenu">
     <summary class="sec">Menú</summary>
     <nav aria-label="Navegación de la partida">
-      <div data-menu-screen="setup"><button type="button" data-menu-play="local">Jugar en un celular</button><button type="button" data-menu-play="host">Crear partida online</button><button type="button" data-menu-play="join">Unirme a una partida online</button><button type="button" data-menu-target="rules">Cómo se juega</button><button type="button" data-menu-sfx="1">Sonidos del juego: sí</button></div>
+      <div data-menu-screen="setup"><button type="button" data-menu-play="local">Jugar en un celular</button><button type="button" data-menu-play="host">Crear partida online</button><button type="button" data-menu-play="join">Unirme a una partida online</button><button type="button" data-menu-target="rules">Cómo se juega</button><button type="button" class="hidden" data-inst="1">Instalar en el celular</button><button type="button" data-menu-sfx="1">Sonidos del juego: sí</button></div>
       <div data-menu-screen="game" class="hidden"><button type="button" data-menu-target="openView">Recorrer la línea</button><button type="button" data-menu-target="finish">Ver resultado</button><button type="button" data-menu-sfx="1">Sonidos del juego: sí</button><button type="button" data-menu-quit="1">Terminar partida</button></div>
       <div data-menu-screen="end" class="hidden"><button type="button" data-menu-target="endView">Recorrer la línea</button></div>
     </nav>
@@ -402,6 +410,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
     <div class="joinrow"><input type="text" id="joinCode" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="pri" id="netJoin">Unirme</button></div>
   </div>
   <p class="note" id="netErr" role="status"></p>
+  <button type="button" class="ghost hidden" data-inst="1" id="instBtn">Instalar la app en el celular</button>
   <details id="rules"><summary>Cómo se juega</summary><ol>
     <li>Cada equipo arranca con una carta boca arriba en su línea del tiempo.</li>
     <li>En cada turno, alguien del otro equipo es el DJ: ve la carta y maneja la música (cuándo suena, cuántas veces y cuánto dura). La primera escucha arranca sola.</li>
@@ -421,6 +430,11 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
     <p class="note" style="margin:0">Código de la partida</p>
     <p class="code" id="lbCode"></p>
     <button class="pri hidden" id="lbShare">Mandar link de la partida</button>
+    <div class="lbmore hidden" id="lbMore">
+      <p class="note">O mandá un link por equipo (entran directo a ese equipo):</p>
+      <div class="tlinks" id="lbTeamLinks"></div>
+      <div class="qrbox"><div id="lbQR" aria-label="Código QR de la partida"></div><p class="note">Los que están acá pueden escanear este código con la cámara.</p></div>
+    </div>
     <p class="note" id="lbHelp"></p>
     <label>¿De qué equipo sos?</label>
     <div id="lbTeams" class="teams"></div>
@@ -628,6 +642,8 @@ function updateSpotify(){const b=$('playBtn');if(!b)return;if(NET&&NET.me!==S.cu
 
 /* ---------- setup ---------- */
 let names=['',''];
+let LAST=null;try{LAST=JSON.parse(localStorage.getItem('mm-last'))}catch(e){}
+if(LAST&&Array.isArray(LAST.names)&&LAST.names.length>=2)names=LAST.names.slice(0,10).map(n=>String(n||'').slice(0,18));
 function drawPlayers(){
   $('players').innerHTML=names.map((n,i)=>`<div class="prow"><input type="text" data-i="${i}" placeholder="Jugador o equipo ${i+1}" value="${esc(n)}" maxlength="18" aria-label="Nombre ${i+1}" style="border-left:6px solid ${COLORS[i]}"><button class="sec" data-rm="${i}" aria-label="Quitar" ${names.length<=2?'disabled':''}>×</button></div>`).join('');
   $('addP').disabled=names.length>=10;
@@ -636,7 +652,7 @@ $('players').addEventListener('input',e=>{if(e.target.dataset.i!==undefined)name
 $('players').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==undefined&&names.length>2){names.splice(+r,1);drawPlayers()}});
 $('addP').onclick=()=>{names.push('');drawPlayers();$('players').querySelector(`[data-i="${names.length-1}"]`).focus()};
 const unlockAudio=()=>{try{audio.play().catch(()=>{});audio.pause()}catch(e){}};
-function readCfg(){return{len:+$('optLen').value,names:names.map((n,i)=>n.trim()||`Jugador ${i+1}`),mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value,goal:+$('goal').value,com:+$('optC').value,dj:true}}
+function readCfg(){try{localStorage.setItem('mm-last',JSON.stringify({names,goal:$('goal').value,len:$('optLen').value,com:$('optC').value,mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value}))}catch(e){}return{len:+$('optLen').value,names:names.map((n,i)=>n.trim()||`Jugador ${i+1}`),mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value,goal:+$('goal').value,com:+$('optC').value,dj:true}}
 function makeGame(c){const ns=c.names;let deck=shuffle(CARDS.map((_,i)=>i));const mode=c.mode;
   return{mode,players:ns.map((n,i)=>({n,pts:0,f:c.com,tl:mode==='sep'?[{c:deck.pop(),o:i}]:[]})),line:mode==='shared'?[{c:deck.pop(),o:-1}]:[],
      cfg:c,goal:c.goal,com:c.com,dj:c.dj,len:c.len||30,plays:0,aus:null,au:null,deck,cur:Math.floor(Math.random()*ns.length),card:null,phase:'listen',pick:null,chal:null,res:null,guessed:false}}
@@ -997,9 +1013,9 @@ function clientConnect(){if(!NET)return;const p=NET.peer;NET.status='connecting'
   c.on('data',d=>clientRecv(d));
   c.on('close',()=>{if(!NET||NET.conn!==c)return;NET.status='lost';drawNet();NET.rt=setTimeout(()=>NET&&clientConnect(),2500)});
   setTimeout(()=>{if(NET&&NET.conn===c&&!opened){try{c.close()}catch(e){}if(!NET.ever){const cd=NET.code;netLeave(false);show('setup');try{setPlay('join');$('joinCode').value=cd}catch(x){}netErr('No encontramos una partida con ese código. Revisalo o pedile al que la creó que tenga la app abierta.')}else{NET.status='lost';drawNet();clientConnect()}}},9000)}
-async function netJoin(code){unlockAudio();netErr('');code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){netErr('El código tiene 4 letras o números.');return}
+async function netJoin(code,team){unlockAudio();netErr('');code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){netErr('El código tiene 4 letras o números.');return}
   try{await loadPeer()}catch(e){netErr('No se pudo cargar el modo online. Revisá la conexión a internet.');return}
-  let me=null;try{const s=JSON.parse(localStorage.getItem(NKEY));if(s&&s.code===code)me=s.me}catch(e){}netLeave(false);S=null;
+  let me=null;try{const s=JSON.parse(localStorage.getItem(NKEY));if(s&&s.code===code)me=s.me}catch(e){}if(me==null&&team!=null)me=team;netLeave(false);S=null;
   NET={host:false,code,me,names:[],teams:[],status:'connecting'};$('netErr').textContent='Conectando…';
   const p=new Peer(undefined,PEER_OPTS);NET.peer=p;
   p.on('open',()=>clientConnect());
@@ -1033,7 +1049,8 @@ function drawLobby(){if(!NET||$('lobby').classList.contains('hidden'))return;
   $('lbHelp').textContent=NET.host?(NET.status==='ok'?'Mandales el link: lo abren y eligen su equipo, sin escribir nada. También pueden tocar “Unirme” y poner el código. Vos creaste la partida: dejá esta app abierta hasta el final (la pantalla queda prendida sola).':NET.status==='lost'?'No hay conexión a internet. Reintentando…':'Preparando la partida…'):(NET.status==='ok'?'Conectado a la partida.':'Conectando…');
   $('lbTeams').innerHTML=(NET.names||[]).map((n,i)=>`<button data-team="${i}" class="${NET.me===i?'on':''}" style="--pc:${COLORS[i]}" aria-pressed="${NET.me===i}"><b><span class="dot" style="--pc:${COLORS[i]}"></span>${esc(n)}</b><small>${counts[i]||0} celular${(counts[i]||0)===1?'':'es'}${NET.me===i?' · vos':''}</small></button>`).join('');
   const total=NET.host?1+NET.conns.length:null;
-  $('lbStart').classList.toggle('hidden',!NET.host);$('lbShare').classList.toggle('hidden',!NET.host||NET.status!=='ok');$('lbStart').disabled=NET.me==null||NET.status!=='ok';
+  $('lbStart').classList.toggle('hidden',!NET.host);const shr=NET.host&&NET.status==='ok';$('lbShare').classList.toggle('hidden',!shr);$('lbMore').classList.toggle('hidden',!shr);
+  if(shr){$('lbTeamLinks').innerHTML=(NET.names||[]).map((n,i)=>`<button type="button" data-tlink="${i}" style="--pc:${COLORS[i]}"><span class="dot"></span>${esc(n)}</button>`).join('');drawQR()}$('lbStart').disabled=NET.me==null||NET.status!=='ok';
   $('lbWait').textContent=NET.me==null?'Tocá tu equipo.':NET.host?`${total} celular${total===1?'':'es'} conectado${total===1?'':'s'}. Cuando estén todos, empezá la partida.`:'Listo. Esperá a que el que creó la partida la empiece.'}
 $('lbTeams').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(!b||!NET)return;NET.me=+b.dataset.team;
   try{localStorage.setItem(NKEY,JSON.stringify({code:NET.code,me:NET.me,host:NET.host}))}catch(x){}
@@ -1059,10 +1076,14 @@ function setPlay(m){PLAY=m;try{localStorage.setItem('mm-play',m)}catch(e){}
 document.querySelector('.playmode').addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)setPlay(b.dataset.play)});
 document.querySelector('.playmode').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const o=['local','host','join'],i=o.indexOf(PLAY),n=o[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:2))%3];setPlay(n);document.querySelector(`.playmode [data-play="${n}"]`).focus()});
 setPlay(PLAY);
-function gameLink(){return location.origin+location.pathname+'?p='+NET.code}
-$('lbShare').onclick=async()=>{if(!NET)return;const url=gameLink(),text=`¡Vení a jugar Música Maestro! Entrá acá y elegí tu equipo:`;
-  if(navigator.share){try{await navigator.share({title:'Música Maestro',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiado. Pegalo en el grupo.')}catch(e){prompt('Copiá este link:',url)}};
+function gameLink(t){return location.origin+location.pathname+'?p='+NET.code+(t!=null?'&e='+t:'')}
+async function shareLink(url,text){if(navigator.share){try{await navigator.share({title:'Música Maestro',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiado. Pegalo en el grupo.')}catch(e){prompt('Copiá este link:',url)}}
+$('lbShare').onclick=()=>{if(NET)shareLink(gameLink(),'¡Vení a jugar Música Maestro! Entrá acá y elegí tu equipo:')};
+$('lbTeamLinks').onclick=e=>{const b=e.target.closest('[data-tlink]');if(!b||!NET)return;const i=+b.dataset.tlink;shareLink(gameLink(i),`¡Vení a jugar Música Maestro! Jugás en ${(NET.names||[])[i]||'tu equipo'}. Entrá acá:`)};
+let qrFor=null;
+function loadQR(){return window.qrcode?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='qrcode.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function drawQR(){const u=gameLink();if(qrFor===u)return;qrFor=u;loadQR().then(()=>{const q=qrcode(0,'M');q.addData(u);q.make();$('lbQR').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('lbQR').closest('.qrbox').classList.remove('hidden')}).catch(()=>{qrFor=null;$('lbQR').closest('.qrbox').classList.add('hidden')})}
 $('netJoin').onclick=()=>netJoin($('joinCode').value);
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin($('joinCode').value)});
 function drawRejoin(){let s=null;try{s=JSON.parse(localStorage.getItem(NKEY))}catch(e){}
@@ -1075,9 +1096,20 @@ function drawNet(){const b=$('netBar');if(!b)return;if(NET&&lastNetSt&&lastNetSt
   const nc=1+(NET.conns||[]).length,peers=NET.host?` · ${nc} 📱 · no cierres la app`:'';const q=$('quitLbl');if(q)q.textContent=quitTxt();
   b.innerHTML=`<i></i><span>${NET.status==='ok'?'Online':'Reconectando…'} · <b>${NET.code}</b> · ${team}${peers}</span>`}
 
+if(LAST){try{if(LAST.goal)$('goal').value=LAST.goal;if(LAST.len)$('optLen').value=LAST.len;if(LAST.com!=null)$('optC').value=LAST.com;const r=document.querySelector(`[name=mode][value="${LAST.mode}"]`);if(r)r.checked=true;drawPlayers();drawExSum()}catch(e){}}
+/* ---------- instalar ---------- */
+let instEv=null;const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function drawInst(){const can=!isStand()&&(!!instEv||isIOS);for(const b of document.querySelectorAll('[data-inst]'))b.classList.toggle('hidden',!can)}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;drawInst()});
+window.addEventListener('appinstalled',()=>{instEv=null;drawInst();toast('¡App instalada! Ya la tenés en tu inicio.')});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-inst]'))return;try{mobileMenu.open=false}catch(x){}
+  if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;drawInst()})}
+  else handoff({kick:'Instalar en iPhone',title:'Agregala a tu inicio',text:'En Safari tocá el botón Compartir (el cuadrado con la flecha para arriba) y después “Agregar a inicio”.',btn:'Entendido'})});
+drawInst();
 (function boot(){let ns=null;try{ns=JSON.parse(localStorage.getItem(NKEY))}catch(e){}
-  let lk=null;try{const q=new URLSearchParams(location.search).get('p');if(q){lk=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);history.replaceState(null,'',location.pathname)}}catch(e){}
-  if(lk&&lk.length===4&&!(ns&&ns.host&&ns.code===lk)){try{localStorage.setItem('mm-intro','1')}catch(e){}show('lobby');NET=null;$('lbCode').textContent=lk;$('lbHelp').textContent='Entrando a la partida…';$('lbTeams').innerHTML='';$('lbWait').textContent='';$('lbStart').classList.add('hidden');$('lbShare').classList.add('hidden');netJoin(lk);return}
+  let lk=null,lt=null;try{const sp=new URLSearchParams(location.search),q=sp.get('p');if(q){lk=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);const e=parseInt(sp.get('e'),10);if(e>=0&&e<10)lt=e;history.replaceState(null,'',location.pathname)}}catch(e){}
+  if(lk&&lk.length===4&&!(ns&&ns.host&&ns.code===lk)){try{localStorage.setItem('mm-intro','1')}catch(e){}show('lobby');NET=null;$('lbCode').textContent=lk;$('lbHelp').textContent='Entrando a la partida…';$('lbTeams').innerHTML='';$('lbWait').textContent='';$('lbStart').classList.add('hidden');$('lbShare').classList.add('hidden');$('lbMore').classList.add('hidden');netJoin(lk,lt);return}
   const g=load();
   if(ns&&!ns.host&&ns.code){show('lobby');netJoin(ns.code);$('lbCode').textContent=ns.code;$('lbHelp').textContent='Volviendo a la partida…';return}
   if(g&&g.players&&g.phase&&g.phase!=='over'&&g.card!=null){S=g;if(S.net)netHostResume();show('game');resolveLink(S.card);if(!S.net&&S.phase==='cover')turnIntro();return}
