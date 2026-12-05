@@ -240,7 +240,7 @@ button,a.btn,.gap{touch-action:manipulation;-webkit-tap-highlight-color:transpar
 /* orden de la pantalla según el momento del turno */
 #game{display:flex;flex-direction:column}
 #game>*{order:5}#game>.gametop{order:0}#game>#score{order:1}#game>#turnBar{order:2}#game>#phaseHint{order:3}#game>.stage{order:4}
-#game>.placehint{order:6;display:none}#game>.tlhead{order:7}#game>#tlNote{order:8}#game>#legend{order:9}#game>#tl{order:10}#game>#placeBar{order:11}#game>.row{order:13}
+#game>.placehint{order:6;display:none}#game>.tlhead{order:7}#game>#tlNote{order:8}#game>#legend{order:9}#game>#tl{order:10}#game>#placeBar{order:11}#game>#extLinks{order:12}#game>.row{order:13}
 #game[data-ph=place]>.stage{order:12}#game[data-ph=place] #cardSlot{display:none}#game[data-ph=place] .stage{grid-template-columns:1fr;margin-top:14px}
 #game[data-ph=place]>.placehint{display:block}#game[data-ph=place]>#score{display:none}
 #game[data-ph=dj]>.tlhead,#game[data-ph=dj]>#tlNote,#game[data-ph=dj]>#legend,#game[data-ph=dj]>#tl,#game[data-ph=dj]>#placeBar,#game[data-ph=dj]>.row,
@@ -370,6 +370,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
 .rail .slide.twin{margin-left:calc(-1 * var(--rgap) + 4px);transform-origin:left center}
 .rail .slide.twinA{transform-origin:right center}.rail .slide.twin.twinA{transform-origin:center}
 .tl-entry.twin .card{margin-left:3px}
+.extlinks{margin:18px 0 4px}.extlinks .note{margin:0 0 8px}.extrow{display:flex;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
@@ -475,6 +476,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
   <p class="railhint" id="railHint" aria-hidden="true"><span>‹</span> Hay más años a los dos lados <span>›</span></p>
   <div id="bigSlot"></div>
   <div class="placebar hidden" id="placeBar"><p id="placeMsg"></p><button class="pri" id="place" disabled>Colocar la carta acá</button></div>
+  <div class="extlinks hidden" id="extLinks"><p class="note">Escuchar la canción completa</p><div class="extrow" id="extRow"></div></div>
   <div class="row"><button class="sec" id="finish">Ver resultado</button></div>
 </section>
 
@@ -904,6 +906,7 @@ function render(){const y0=scrollY;
   if(S.phase==='listen'){$('place').disabled=S.pick===null;
     $('placeMsg').textContent=S.pick===null?'Tocá un “+” en la línea para elegir dónde va la carta.':`Va ${whereText(tl,S.pick)}. ¿La colocás?`}
   const pickable=(S.phase==='listen'||S.phase==='chalpick')&&!watcher;
+  {const row=$('extRow');row.innerHTML='';for(const a of $('acts').querySelectorAll('a.btn.sp,a.btn.yt'))row.appendChild(a);$('extLinks').classList.toggle('hidden',!row.children.length)}
   let h='';for(let g=0;g<=tl.length;g++){
     const live=S.phase!=='reveal',sel=live&&S.pick===g,ch=live&&S.chal&&S.chal.gap===g;
     const dis=!pickable||(S.phase==='chalpick'&&g===S.pick);
