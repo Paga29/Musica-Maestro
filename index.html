@@ -366,6 +366,10 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
 .railhint.on span:first-child{animation:hintL 1s ease-in-out infinite}.railhint.on span:last-child{animation:hintR 1s ease-in-out infinite}
 @keyframes hintL{50%{transform:translateX(-5px)}}@keyframes hintR{50%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){#rail.hint>*,.railhint.on span{animation:none}}
+.rail{--rgap:18px}#bigSlot .rail{--rgap:12px}
+.rail .slide.twin{margin-left:calc(-1 * var(--rgap) + 4px);transform-origin:left center}
+.rail .slide.twinA{transform-origin:right center}.rail .slide.twin.twinA{transform-origin:center}
+.tl-entry.twin .card{margin-left:3px}
 </style>
 </head>
 <body>
@@ -903,8 +907,9 @@ function render(){const y0=scrollY;
   let h='';for(let g=0;g<=tl.length;g++){
     const live=S.phase!=='reveal',sel=live&&S.pick===g,ch=live&&S.chal&&S.chal.gap===g;
     const dis=!pickable||(S.phase==='chalpick'&&g===S.pick);
-    const gap=`<button class="gap ${sel?'sel':''} ${ch?'chal':''}" data-gap="${g}" ${dis&&!sel&&!ch?'disabled':''} aria-label="Colocar ${whereText(tl,g)}">${sel||ch?'✓':pickable?'+':''}</button>`;
-    h+=g<tl.length?`<div class="tl-entry" data-c="${tl[g].c}">${gap}${cardFace(tl[g])}</div>`:gap;
+    const same=g>0&&g<tl.length&&CARDS[tl[g-1].c][1]===CARDS[tl[g].c][1];
+    const gap=same?'':`<button class="gap ${sel?'sel':''} ${ch?'chal':''}" data-gap="${g}" ${dis&&!sel&&!ch?'disabled':''} aria-label="Colocar ${whereText(tl,g)}">${sel||ch?'✓':pickable?'+':''}</button>`;
+    h+=g<tl.length?`<div class="tl-entry${same?' twin':''}" data-c="${tl[g].c}">${gap}${cardFace(tl[g])}</div>`:gap;
   }
   $('tl').innerHTML=h;centerTl();
   if(S.phase==='listen'&&mine()){dockRail(true);const L0=lineFor(S.cur),key=S.card+'|'+L0.length+'|'+S.cur;
@@ -984,7 +989,7 @@ function drawView(){
   $('vTitle').textContent=S.mode==='shared'?'Línea de todos':`Línea de ${S.players[V.who].n}`;
   $('vSub').textContent=L.length?`${L.length} carta${L.length===1?'':'s'} · de ${ys[0]} a ${ys[ys.length-1]} · deslizá para recorrerla`:'Todavía no hay cartas.';
   const pl=placing();
-  $('rail').innerHTML=(pl?gapSlide(0,ys):'')+L.map((x,k)=>`<div class="slide" data-k="${k}">${cardFace(x)}<p class="gapnote">${gapNote(ys,k)}</p></div>`+(pl?gapSlide(k+1,ys):'')).join('');
+  $('rail').innerHTML=(pl?gapSlide(0,ys):'')+L.map((x,k)=>`<div class="slide${k>0&&ys[k]===ys[k-1]?' twin':''}${k+1<ys.length&&ys[k]===ys[k+1]?' twinA':''}" data-k="${k}">${cardFace(x)}<p class="gapnote">${gapNote(ys,k)}</p></div>`+(pl&&!(k+1<ys.length&&ys[k]===ys[k+1])?gapSlide(k+1,ys):'')).join('');
   $('vBar').classList.toggle('hidden',!pl);$('rail').classList.toggle('placing',!!pl);markGaps();if(typeof setPlayLabel==='function')setPlayLabel();$('vPlay').classList.toggle('hidden',!!(NET||S.dj));
   let r='',dec=null;L.forEach((x,k)=>{const d=Math.floor(ys[k]/10)*10;if(d!==dec){dec=d;r+=`<span class="dec">${String(d).slice(2)}s</span>`}r+=`<button data-k="${k}">${ys[k]}</button>`});
   $('ruler').innerHTML=r;V.idx=Math.min(V.idx,Math.max(0,L.length-1));requestAnimationFrame(()=>goTo(V.idx,false));markView();
