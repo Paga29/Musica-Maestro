@@ -732,9 +732,12 @@ function whereText(tl,g){const n=tl.length,ys=tl.map(Y);return n===0?'como prime
 $('place').onclick=()=>{if(S.pick==null)return;sfx('pop');act({k:'place',pick:S.pick});offerUndo();window.scrollTo({top:0,behavior:'smooth'})};
 function reveal(){
   const p=P(),tl=lineFor(S.cur),y=CARDS[S.card][1],ok=fits(tl,S.pick,y);
+  const ya=S.pick>0&&tl[S.pick-1]?CARDS[tl[S.pick-1].c][1]:null,yb=S.pick<tl.length&&tl[S.pick]?CARDS[tl[S.pick].c][1]:null;
+  const where=ya!=null&&yb!=null?(ya===yb?`junto a ${ya}`:`entre ${ya} y ${yb}`):yb!=null?`antes de ${yb}`:ya!=null?`después de ${ya}`:'';
+  const puso=where?`${esc(p.n)} la puso ${where}`:`${esc(p.n)} la ubicó`;
   let txt;
-  if(ok){tl.splice(S.pick,0,{c:S.card,o:S.cur});p.pts=(p.pts||0)+1;txt=`¡Bien ubicada! La carta es de ${esc(p.n)}.`}
-  else txt=`Era de ${y}. No entraba en ese lugar, se descarta.`;
+  if(ok){tl.splice(S.pick,0,{c:S.card,o:S.cur});p.pts=(p.pts||0)+1;txt=`<b>¡La embocó!</b> ${puso} y es de ${y}. La carta queda en su línea.`}
+  else txt=`<b>Le erró.</b> ${puso}, pero es de ${y}. Se descarta.`;
   const st=p.st||(p.st={run:0,best:0,old:null});if(ok){st.run++;st.best=Math.max(st.best,st.run);if(st.old==null||CARDS[S.card][1]<CARDS[st.old][1])st.old=S.card}else st.run=0;
   S.res={ok,txt,art:false,tit:false};S.phase='reveal';save();render();
 }
