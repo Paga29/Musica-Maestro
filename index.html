@@ -358,6 +358,14 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
 #lbQR{flex:none;width:132px;height:132px;padding:8px;background:#fff;border-radius:12px}#lbQR svg{width:100%;height:100%;display:block}
 .qrbox .note{margin:0}
 #instBtn{display:block;margin:16px auto 0}
+@keyframes railHint{0%,100%{transform:translateX(0)}22%{transform:translateX(-64px)}62%{transform:translateX(64px)}}
+#rail.hint>*{animation:railHint 1.5s cubic-bezier(.45,0,.25,1) 2}
+.railhint{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 6px;color:var(--or);font-weight:600;font-size:15px;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;pointer-events:none;height:0;overflow:visible}
+.railhint.on{opacity:1;transform:none;height:auto}
+.railhint span{display:inline-block;font-size:22px;line-height:1}
+.railhint.on span:first-child{animation:hintL 1s ease-in-out infinite}.railhint.on span:last-child{animation:hintR 1s ease-in-out infinite}
+@keyframes hintL{50%{transform:translateX(-5px)}}@keyframes hintR{50%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){#rail.hint>*,.railhint.on span{animation:none}}
 </style>
 </head>
 <body>
@@ -460,6 +468,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
   <div class="tlhead"><h2 id="tlTitle"></h2><button class="sec" id="openView">Recorrer la línea</button></div><p class="note" id="tlNote" style="margin:4px 0 10px"></p>
   <div class="legend hidden" id="legend"></div>
   <div class="tl" id="tl"></div>
+  <p class="railhint" id="railHint" aria-hidden="true"><span>‹</span> Hay más años a los dos lados <span>›</span></p>
   <div id="bigSlot"></div>
   <div class="placebar hidden" id="placeBar"><p id="placeMsg"></p><button class="pri" id="place" disabled>Colocar la carta acá</button></div>
   <div class="row"><button class="sec" id="finish">Ver resultado</button></div>
@@ -877,7 +886,7 @@ function render(){const y0=scrollY;
   }
   $('tl').innerHTML=h;centerTl();
   if(S.phase==='listen'&&mine()){dockRail(true);const L0=lineFor(S.cur),key=S.card+'|'+L0.length+'|'+S.cur;
-    if(render.bigKey!==key){render.bigKey=key;V.who=S.mode==='shared'?-1:S.cur;V.from='game';V.idx=S.pick!=null?Math.max(0,Math.min(L0.length-1,S.pick-1)):Math.floor(Math.max(0,L0.length-1)/2);drawView()}else markGaps()}
+    if(render.bigKey!==key){render.bigKey=key;V.who=S.mode==='shared'?-1:S.cur;V.from='game';V.idx=S.pick!=null?Math.max(0,Math.min(L0.length-1,S.pick-1)):Math.floor(Math.max(0,L0.length-1)/2);drawView();if(S.pick==null)hintRail(S.card)}else markGaps()}
   else dockRail(false);
   if(!(NET&&!mine()&&S.phase!=='reveal')){if(isSp())setProg(SP.pos/1000);else if(audio.dataset.card==String(S.card))setProg(audio.currentTime);setEq(isPlaying())}
   const lg=$('legend');lg.classList.toggle('hidden',S.mode!=='shared');
@@ -931,9 +940,18 @@ function renderEnd(){setTimeout(()=>{if(!$('end').classList.contains('hidden')){
 
 /* ---------- recorrer la línea ---------- */
 let V={who:0,from:'game',idx:0};
+let hintT=[];
+function stopHint(){hintT.forEach(clearTimeout);hintT=[];$('rail').classList.remove('hint');$('railHint').classList.remove('on')}
+function hintRail(card,tries=0){stopHint();
+  if(hoOpen()){if(tries<60)hintT.push(setTimeout(()=>hintRail(card,tries+1),400));return}
+  if(!S||S.card!==card||S.phase!=='listen'||S.pick!=null||$('rail').parentElement!==$('bigSlot'))return;
+  $('railHint').classList.add('on');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hintT.push(setTimeout(()=>{const r=$('rail');r.classList.remove('hint');void r.offsetWidth;r.classList.add('hint')},500),setTimeout(()=>$('rail').classList.remove('hint'),500+3100));
+  hintT.push(setTimeout(()=>$('railHint').classList.remove('on'),5000))}
+for(const ev of ['pointerdown','touchstart','wheel'])$('rail').addEventListener(ev,()=>{if(hintT.length)stopHint()},{passive:true});
 function dockRail(on){const slot=$('bigSlot'),nodes=[$('rail'),$('vBar'),$('vNav'),$('ruler')];
-  if(on){if($('rail').parentElement!==slot)nodes.forEach(n=>slot.appendChild(n))}
-  else if($('rail').parentElement===slot){nodes.forEach(n=>$('view').appendChild(n));render.bigKey=null}}
+  if(on){if($('rail').parentElement!==slot){nodes.forEach(n=>slot.appendChild(n));slot.insertBefore($('railHint'),$('rail'))}}
+  else if($('rail').parentElement===slot){stopHint();nodes.forEach(n=>$('view').appendChild(n));render.bigKey=null}}
 function openView(from){dockRail(false);V.from=from;V.who=S.mode==='shared'?-1:(from==='end'?S.players.map((_,i)=>i).sort((a,b)=>(S.players[b].pts||0)-(S.players[a].pts||0))[0]:S.cur);V.idx=0;
   const sel=$('vWho');sel.classList.toggle('hidden',S.mode==='shared');
   sel.innerHTML=S.players.map((p,i)=>`<option value="${i}">Línea de ${esc(p.n)} (${count(i)})</option>`).join('');sel.value=V.who;
