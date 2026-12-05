@@ -787,7 +787,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* pantallas de pase de celular (modo un celular) */
 let hoCb=null,pendingFx=null;
 function handoff(o){sfx('turn');const d=$('handoff');$('hoKick').textContent=o.kick||'';$('hoTitle').textContent=o.title||'';$('hoText').textContent=o.text||'';$('hoText').classList.toggle('hidden',!o.text);$('hoBtn').textContent=o.btn||'Listo';
-  d.style.setProperty('--pc',o.color||COLORS[S.cur]);hoCb=o.ok||null;d.classList.remove('hidden');d.classList.remove('in');void d.offsetWidth;d.classList.add('in');setTimeout(()=>$('hoBtn').focus({preventScroll:true}),60)}
+  d.style.setProperty('--pc',o.color||(S&&S.players?COLORS[S.cur]:'#e8862a'));hoCb=o.ok||null;d.classList.remove('hidden');d.classList.remove('in');void d.offsetWidth;d.classList.add('in');setTimeout(()=>$('hoBtn').focus({preventScroll:true}),60)}
 const hoOpen=()=>!$('handoff').classList.contains('hidden');
 $('hoBtn').onclick=()=>{unlockAudio();const d=$('handoff');d.classList.add('hidden');const cb=hoCb;hoCb=null;if(cb)cb();window.scrollTo(0,0);if(pendingFx){const f=pendingFx;pendingFx=null;setTimeout(f,120)}};
 function turnIntro(){if(NET||!S||S.phase==='over')return;const p=P();
