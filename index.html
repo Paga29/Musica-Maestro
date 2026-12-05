@@ -423,7 +423,7 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
   <details id="rules"><summary>Cómo se juega</summary><ol>
     <li>Cada equipo arranca con una carta boca arriba en su línea del tiempo.</li>
     <li>En cada turno, alguien del otro equipo es el DJ: ve la carta y maneja la música (cuándo suena, cuántas veces y cuánto dura). La primera escucha arranca sola.</li>
-    <li>El equipo de turno escucha, dice en voz alta artista y título, y elige dónde va la carta en la línea: antes, entre o después de las cartas.</li>
+    <li>El equipo de turno escucha, dice en voz alta nombre de la canción y artista, y elige dónde va la carta en la línea: antes, entre o después de las cartas.</li>
     <li>Se da vuelta la carta. Si quedó bien ubicada es del equipo; si no, se descarta. Si tocaron mal, tienen unos segundos para “Deshacer”.</li>
     <li>Puntos: bien ubicada suma 1, el artista ½ y el título ½. Los marca el otro equipo.</li>
     <li>Comodines (0 a 3): cambian la carta por otra nueva.</li>
@@ -499,9 +499,9 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
 <div class="intro hidden" id="intro" role="dialog" aria-modal="true" aria-label="Cómo se juega">
   <div class="introbox">
     <div class="islides" id="iSlides">
-      <section class="islide"><div class="iart">🎧</div><p class="ikick">1 · Escuchá</p><h3>Suena un pedacito de canción</h3><p>Uno del otro equipo es el DJ: ve la carta y maneja la música. Ustedes tratan de adivinar artista y título.</p></section>
+      <section class="islide"><div class="iart">🎧</div><p class="ikick">1 · Escuchá</p><h3>Suena un pedacito de canción</h3><p>Uno del otro equipo es el DJ: ve la carta y maneja la música. Ustedes tratan de adivinar nombre de la canción y artista.</p></section>
       <section class="islide"><div class="iart">↔️</div><p class="ikick">2 · Ubicala</p><h3>¿Antes o después?</h3><p>Deslizá la línea del tiempo y tocá el <b>+</b> donde creés que va según el año. No hace falta adivinar el año exacto.</p></section>
-      <section class="islide"><div class="iart">🏆</div><p class="ikick">3 · Sumá</p><h3>1 punto por el lugar, ½ por artista, ½ por título</h3><p>El otro equipo marca lo que acertaron. Gana el primero en llegar a los puntos elegidos.</p></section>
+      <section class="islide"><div class="iart">🏆</div><p class="ikick">3 · Sumá</p><h3>1 punto por el lugar, ½ por la canción, ½ por el artista</h3><p>El otro equipo marca lo que acertaron. Gana el primero en llegar a los puntos elegidos.</p></section>
     </div>
     <div class="idots" id="iDots"><i class="on"></i><i></i><i></i></div>
     <div class="row" style="justify-content:center"><button class="ghost" id="iSkip">Saltar</button><button class="pri" id="iNext">Siguiente</button></div>
@@ -832,7 +832,7 @@ const hoOpen=()=>!$('handoff').classList.contains('hidden');
 $('hoBtn').onclick=()=>{unlockAudio();const d=$('handoff');d.classList.add('hidden');const cb=hoCb;hoCb=null;if(cb)cb();window.scrollTo(0,0);if(pendingFx){const f=pendingFx;pendingFx=null;setTimeout(f,120)}};
 function turnIntro(){if(NET||!S||S.phase==='over')return;const p=P();
   if(S.dj&&S.phase==='cover')handoff({kick:`Le toca a ${p.n}`,title:`Celular a ${DJN()}`,btn:`Soy ${DJN()}`,color:COLORS[DJI()],ok:()=>doBtn('djGo',{})});
-  else if(!S.dj&&S.phase==='listen')handoff({kick:'Le toca a',title:p.n,text:'Cuando estén listos, arranca la canción. Escuchen, digan artista y título y elijan el lugar en la línea.',btn:'¡Empezar!',ok:()=>{autoFor=S.card;if(!isPlaying())playCurrent()}})}
+  else if(!S.dj&&S.phase==='listen')handoff({kick:'Le toca a',title:p.n,text:'Cuando estén listos, arranca la canción. Escuchen, digan nombre de la canción y artista y elijan el lugar en la línea.',btn:'¡Empezar!',ok:()=>{autoFor=S.card;if(!isPlaying())playCurrent()}})}
 /* ---------- dibujo ---------- */
 const cardFace=(item,cls='')=>{const[t,y,a]=CARDS[item.c],own=S.mode==='shared'&&item.o>=0,neu=S.mode==='shared'&&item.o===-1&&!cls;
   return`<div class="card ${own?'own':''} ${neu?'own':''} ${cls}" ${own?`style="--pc:${COLORS[item.o]}"`:neu?'style="--pc:#6b6f7d"':''}>${own?`<span class="who">${esc(S.players[item.o].n)}</span>`:(S.mode==='shared'&&item.o===-1&&!cls?`<span class="who neutral">Inicial</span>`:'')}<div class="t">${esc(t)}</div><div class="y">${y}</div><div class="a">${esc(a)}</div><div class="m">Música maestro</div></div>`};
@@ -870,7 +870,7 @@ function render(){const y0=scrollY;
   const skipBtn=S.com?`<button class="sec" id="skip" ${p.f<1?'disabled':''}>Cambiar carta (${p.f?`te queda${p.f===1?'':'n'} ${p.f}`:'sin comodines'})</button>`:'';
   if(watcher){
     msg.textContent=`Le toca a ${p.n}: la canción suena en su celular y vos la controlás desde acá.`;
-    acts.innerHTML=ctl(true)+`<p class="note judge">Fijate si dicen bien el artista y el título. Cuando coloquen la carta, marcan lo que acertaron.</p>`;
+    acts.innerHTML=ctl(true)+`<p class="note judge">Fijate si dicen bien el nombre de la canción y el artista. Cuando coloquen la carta, marcan lo que acertaron.</p>`;
     auProgSync();remoteLabel();
   }else if(S.phase==='cover'){
     hint='';msg.className='msg';
@@ -878,14 +878,14 @@ function render(){const y0=scrollY;
     acts.innerHTML=listener(DJN())+`<button class="pri" id="djGo">Soy el DJ: ver la carta</button>`;
   }else if(S.phase==='dj'){
     hint='';
-    msg.textContent=`Que ${p.n} diga el artista y el título mientras escucha. Recordá lo que dicen para marcarlo al final.`;
+    msg.textContent=`Que ${p.n} diga el nombre de la canción y el artista mientras escucha. Recordá lo que dicen para marcarlo al final.`;
     acts.innerHTML=ctl(true)+skipBtn+`<button class="pri" id="djPass">Listo: tapar la carta y pasar el celular a ${esc(p.n)}</button>`;
     updateSpotify();
   }else if(S.phase==='listen'){
     hint='';
-    if(NET){acts.innerHTML=listener('El otro equipo')+skipBtn;msg.textContent='Escuchá, decí en voz alta artista y título (½ punto cada uno) y elegí el lugar de la carta en la línea, más abajo.'}
+    if(NET){acts.innerHTML=listener('El otro equipo')+skipBtn;msg.textContent='Escuchá, decí en voz alta nombre de la canción y artista (½ punto cada uno) y elegí el lugar de la carta en la línea, más abajo.'}
     else if(S.dj){acts.innerHTML=listener(DJN())+`<button class="ghost" id="backDj">Escuchar de nuevo (celular a ${esc(DJN())})</button>`;msg.textContent=''}
-    else{acts.innerHTML=ctl(false)+skipBtn;msg.textContent='Escuchá, decí en voz alta artista y título (½ punto cada uno) y elegí el lugar de la carta en la línea, más abajo.';updateSpotify()}
+    else{acts.innerHTML=ctl(false)+skipBtn;msg.textContent='Escuchá, decí en voz alta nombre de la canción y artista (½ punto cada uno) y elegí el lugar de la carta en la línea, más abajo.';updateSpotify()}
   }else{
     msg.className='msg '+(S.res.ok?'ok':'bad');msg.innerHTML=S.res.txt;
     const judgesOnline=NET?teamCounts().some((c,i)=>i!==S.cur&&c>0):false;
@@ -893,7 +893,7 @@ function render(){const y0=scrollY;
     const tot=(S.res.ok?1:0)+(S.res.art?.5:0)+(S.res.tit?.5:0);
     const yn=(k,lab)=>canJudge?`<div class="yn"><span>${lab}</span><button class="sec ${S.res[k]?'on':''}" data-yn="${k}" data-v="1" aria-pressed="${!!S.res[k]}">Sí, +½</button><button class="sec ${S.res[k]?'':'off'}" data-yn="${k}" data-v="0" aria-pressed="${!S.res[k]}">No</button></div>`:`<div class="yn"><span>${lab}</span><b data-ro="${k}" class="${S.res[k]?'okt':'badt'}">${S.res[k]?'Sí, +½':'No'}</b></div>`;
     const who=NET?(mine()?'El otro equipo marca':'Vos marcás'):S.dj?'Lo marca el DJ':'Lo marca otro equipo';
-    acts.innerHTML=`<div class="guess"><p>¿Qué adivinó ${esc(p.n)}?</p><p class="note" style="margin:-4px 0 6px">${who} si dijo bien el artista y el título. El año sale solo por el lugar en la línea.</p><div class="yn"><span>Año (lugar en la línea)</span><b class="${S.res.ok?'okt':'badt'}">${S.res.ok?'Sí, +1':'No'}</b></div>${yn('art','Artista')}${yn('tit','Título de la canción')}</div><p class="note" id="turnTot" style="flex-basis:100%;margin:0">Este turno suma ${fmt(tot)} punto${tot===1?'':'s'}.</p>`+(canJudge?`<button class="pri" id="next">${S.deck.length?'Confirmar y pasar al siguiente turno':'Ver resultado final'}</button>`:`<p class="note" style="flex-basis:100%;margin:0">Esperá a que el otro equipo confirme.</p>`)+links;
+    acts.innerHTML=`<div class="guess"><p>¿Qué adivinó ${esc(p.n)}?</p><p class="note" style="margin:-4px 0 6px">${who} si dijo bien el nombre de la canción y el artista. El año sale solo por el lugar en la línea.</p>${yn('tit','Nombre de la canción')}<div class="yn"><span>Año (lugar en la línea)</span><b class="${S.res.ok?'okt':'badt'}">${S.res.ok?'Sí, +1':'No'}</b></div>${yn('art','Artista')}</div><p class="note" id="turnTot" style="flex-basis:100%;margin:0">Este turno suma ${fmt(tot)} punto${tot===1?'':'s'}.</p>`+(canJudge?`<button class="pri" id="next">${S.deck.length?'Confirmar y pasar al siguiente turno':'Ver resultado final'}</button>`:`<p class="note" style="flex-basis:100%;margin:0">Esperá a que el otro equipo confirme.</p>`)+links;
   }
   $('phaseHint').textContent=hint;
   const pb=$('placeBar');pb.classList.toggle('hidden',S.phase!=='listen'||watcher);
