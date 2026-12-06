@@ -239,13 +239,13 @@ button,a.btn,.gap{touch-action:manipulation;-webkit-tap-highlight-color:transpar
 .eq i{animation-play-state:paused}.eq.on i{animation-play-state:running}
 /* orden de la pantalla según el momento del turno */
 #game{display:flex;flex-direction:column}
-#game>*{order:5}#game>.gametop{order:0}#game>#score{order:1}#game>#turnBar{order:2}#game>#phaseHint{order:3}#game>.stage{order:4}
-#game>.placehint{order:6;display:none}#game>.tlhead{order:7}#game>#tlNote{order:8}#game>#legend{order:9}#game>#tl{order:10}#game>#placeBar{order:11}#game>#extLinks{order:12}#game>.row{order:13}
-#game[data-ph=place]>.stage{order:12}#game[data-ph=place] #cardSlot{display:none}#game[data-ph=place] .stage{grid-template-columns:1fr;margin-top:14px}
-#game[data-ph=place]>.placehint{display:block}#game[data-ph=place]>#score{display:none}
-#game[data-ph=dj]>.tlhead,#game[data-ph=dj]>#tlNote,#game[data-ph=dj]>#legend,#game[data-ph=dj]>#tl,#game[data-ph=dj]>#placeBar,#game[data-ph=dj]>.row,
-#game[data-ph=cover]>.tlhead,#game[data-ph=cover]>#tlNote,#game[data-ph=cover]>#legend,#game[data-ph=cover]>#tl,#game[data-ph=cover]>.row{display:none}
-#game[data-ph=dj]>#score,#game[data-ph=cover]>#score{display:none}
+:is(#game,#mesaL,#mesaR)>*{order:5}:is(#game,#mesaL,#mesaR)>.gametop{order:0}:is(#game,#mesaL,#mesaR)>#score{order:1}:is(#game,#mesaL,#mesaR)>#turnBar{order:2}:is(#game,#mesaL,#mesaR)>#phaseHint{order:3}:is(#game,#mesaL,#mesaR)>.stage{order:4}
+:is(#game,#mesaL,#mesaR)>.placehint{order:6;display:none}:is(#game,#mesaL,#mesaR)>.tlhead{order:7}:is(#game,#mesaL,#mesaR)>#tlNote{order:8}:is(#game,#mesaL,#mesaR)>#legend{order:9}:is(#game,#mesaL,#mesaR)>#tl{order:10}:is(#game,#mesaL,#mesaR)>#placeBar{order:11}:is(#game,#mesaL,#mesaR)>#extLinks{order:12}:is(#game,#mesaL,#mesaR)>.row{order:13}
+:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>.stage{order:12}#game[data-ph=place] #cardSlot{display:none}#game[data-ph=place] .stage{grid-template-columns:1fr;margin-top:14px}
+:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>.placehint{display:block}:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>#score{display:none}
+:is(#game[data-ph=dj],#game[data-ph=dj] #mesaL,#game[data-ph=dj] #mesaR)>.tlhead,:is(#game[data-ph=dj],#game[data-ph=dj] #mesaL,#game[data-ph=dj] #mesaR)>#tlNote,:is(#game[data-ph=dj],#game[data-ph=dj] #mesaL,#game[data-ph=dj] #mesaR)>#legend,:is(#game[data-ph=dj],#game[data-ph=dj] #mesaL,#game[data-ph=dj] #mesaR)>#tl,:is(#game[data-ph=dj],#game[data-ph=dj] #mesaL,#game[data-ph=dj] #mesaR)>#placeBar,:is(#game[data-ph=dj],#game[data-ph=dj] #mesaL,#game[data-ph=dj] #mesaR)>.row,
+:is(#game[data-ph=cover],#game[data-ph=cover] #mesaL,#game[data-ph=cover] #mesaR)>.tlhead,:is(#game[data-ph=cover],#game[data-ph=cover] #mesaL,#game[data-ph=cover] #mesaR)>#tlNote,:is(#game[data-ph=cover],#game[data-ph=cover] #mesaL,#game[data-ph=cover] #mesaR)>#legend,:is(#game[data-ph=cover],#game[data-ph=cover] #mesaL,#game[data-ph=cover] #mesaR)>#tl,:is(#game[data-ph=cover],#game[data-ph=cover] #mesaL,#game[data-ph=cover] #mesaR)>.row{display:none}
+:is(#game[data-ph=dj],#game[data-ph=dj] #mesaL,#game[data-ph=dj] #mesaR)>#score,:is(#game[data-ph=cover],#game[data-ph=cover] #mesaL,#game[data-ph=cover] #mesaR)>#score{display:none}
 .placehint{margin:14px 0 6px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--pc) 16%,#0b0d13);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);font-size:16px}
 .placehint b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#111;margin:0 2px}
 /* pantalla de pase */
@@ -312,9 +312,9 @@ button.pressed{animation:bump 420ms var(--ease-spring)}
 .lobby-pop{animation:bump 500ms var(--ease-spring)}
 @media (prefers-reduced-motion:reduce){main>section.enter,.box.enter,#setup .playmode button,.card.win,.card.miss,.tl .card.pop,.tl .gap.sel,.chip.bump,button.pressed,.flip,.end .rank li{animation:none!important}
   .toast{transition:opacity 200ms ease;transform:none!important}.fpts{animation-duration:1ms}}
-#bigSlot{display:none;order:10}#game[data-ph=place]>#bigSlot{display:block}
-#game[data-ph=place]>.tlhead,#game[data-ph=place]>#tlNote,#game[data-ph=place]>#tl,#game[data-ph=place]>#placeBar{display:none}
-#game[data-ph=place]>#legend{order:9;margin-top:4px}
+#bigSlot{display:none;order:10}:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>#bigSlot{display:block}
+:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>.tlhead,:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>#tlNote,:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>#tl,:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>#placeBar{display:none}
+:is(#game[data-ph=place],#game[data-ph=place] #mesaL,#game[data-ph=place] #mesaR)>#legend{order:9;margin-top:4px}
 #bigSlot .rail{margin-top:6px}#bigSlot .vbar{margin-top:10px}
 #bigSlot .rail{--slide-half:min(110px,28vw)!important;gap:12px}
 #bigSlot .slide{width:calc(2 * var(--slide-half))!important}
@@ -377,6 +377,18 @@ body.mesa #playBtn,body.mesa #replayBtn{min-height:64px;font-size:21px}body.mesa
 body.mesa #vPlay{min-height:56px;font-size:19px}
 body.mesa #bigSlot .rail{--slide-half:min(130px,34vw)!important}body.mesa .placebar .pri,body.mesa #vOk{min-height:60px;font-size:20px}
 body.mesa .yn button{min-height:56px;font-size:18px}body.mesa .yn span{font-size:18px}
+
+body.mesa :is(#game,#mesaL)>#score{display:flex!important}
+#mesaL,#mesaR{display:flex;flex-direction:column;min-width:0}
+@media (orientation:landscape) and (max-height:600px){
+  body.mesa #game.split{display:grid!important;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:0 20px;align-items:start}
+  body.mesa #mesaR{position:sticky;top:8px}
+  body.mesa #bigSlot .rail{--slide-half:min(96px,21vh)!important;padding-top:8px;padding-bottom:10px}
+  body.mesa .turnbar{margin-top:6px;padding:10px 14px}body.mesa .turnbar .turn{font-size:clamp(28px,7vh,44px)}
+  body.mesa header{padding-top:4px;padding-bottom:4px}
+  body.mesa .score{padding-top:6px;flex-wrap:wrap}body.mesa .score>*{font-size:14px;padding:6px 10px}
+  body.mesa #mesaR>.placehint{display:none!important}body.mesa #mesaR .railhint{margin:0}
+}
 </style>
 </head>
 <body>
@@ -744,7 +756,7 @@ async function appUpdate(){toast('Buscando la última versión…');
 mobileMenu.addEventListener('keydown',event=>{if(event.key==='Escape'&&mobileMenu.open){mobileMenu.open=false;menuToggle.focus()}});
 
 function show(v){const was=document.querySelector('main>section:not(.hidden)');for(const s of['setup','lobby','game','end','view'])$(s).classList.toggle('hidden',s!==v);
-  if(!was||was.id!==v)pulse($(v),'enter');if(v!=='game')lastPts=null;if(v==='end'||v==='setup')$('toasts').innerHTML='';document.body.classList.toggle('ingame',v==='game');document.body.classList.toggle('mesa',v==='game'&&!!S&&!S.dj&&!NET);if(v==='game'||v==='view'||v==='lobby')wakeOn();else wakeOff();
+  if(!was||was.id!==v)pulse($(v),'enter');if(v!=='game')lastPts=null;if(v==='end'||v==='setup')$('toasts').innerHTML='';document.body.classList.toggle('ingame',v==='game');document.body.classList.toggle('mesa',v==='game'&&!!S&&!S.dj&&!NET);if(typeof layoutMesa==='function')layoutMesa();if(v==='game'||v==='view'||v==='lobby')wakeOn();else wakeOff();
   mobileMenu.open=false;mobileMenu.classList.toggle('hidden',v==='view');
   for(const group of mobileMenu.querySelectorAll('[data-menu-screen]'))group.classList.toggle('hidden',group.dataset.menuScreen!==v);
   if(v==='setup'){const g=load();$('resume').classList.toggle('hidden',!(g&&g.players&&g.phase!=='over'));drawPlayers();drawRejoin()}
@@ -847,6 +859,14 @@ function handoff(o){sfx('turn');const d=$('handoff');$('hoKick').textContent=o.k
   d.style.setProperty('--pc',o.color||(S&&S.players?COLORS[S.cur]:'#e8862a'));hoCb=o.ok||null;d.classList.remove('hidden');d.classList.remove('in');void d.offsetWidth;d.classList.add('in');setTimeout(()=>$('hoBtn').focus({preventScroll:true}),60)}
 const hoOpen=()=>!$('handoff').classList.contains('hidden');
 $('hoBtn').onclick=()=>{unlockAudio();const d=$('handoff');d.classList.add('hidden');const cb=hoCb;hoCb=null;if(cb)cb();window.scrollTo(0,0);if(pendingFx){const f=pendingFx;pendingFx=null;setTimeout(f,120)}};
+const MESA_R=['.placehint','.tlhead','#tlNote','#legend','#tl','#railHint','#bigSlot','#placeBar'];let mesaOrig=null;
+const landMQ=matchMedia('(orientation:landscape) and (max-height:600px)');
+function layoutMesa(){const g=$('game');const want=document.body.classList.contains('mesa')&&landMQ.matches&&!g.classList.contains('hidden');
+  if(!want){if(mesaOrig){for(const e of mesaOrig)g.appendChild(e);$('mesaL').remove();$('mesaR').remove();mesaOrig=null;g.classList.remove('split')}return}
+  if(mesaOrig)return;mesaOrig=[...g.children];const L=document.createElement('div'),R=document.createElement('div');L.id='mesaL';R.id='mesaR';
+  const right=new Set(MESA_R.map(q=>g.querySelector(':scope>'+q)).filter(Boolean));
+  for(const e of mesaOrig)(right.has(e)?R:L).appendChild(e);g.append(L,R);g.classList.add('split')}
+landMQ.addEventListener?landMQ.addEventListener('change',layoutMesa):landMQ.addListener(layoutMesa);
 function turnIntro(){if(NET||!S||S.phase==='over')return;const p=P();
   if(S.dj&&S.phase==='cover')handoff({kick:`Le toca a ${p.n}`,title:`Celular a ${DJN()}`,btn:`Soy ${DJN()}`,color:COLORS[DJI()],ok:()=>doBtn('djGo',{})});
   else if(!S.dj&&S.phase==='listen')handoff({kick:'Le toca a',title:p.n,text:'Dejen el celular en el medio. Cuando estén listos, arranca la canción: escuchen, digan el nombre y el artista, y ubiquen la carta.',btn:'¡Empezar!',ok:()=>{autoFor=S.card;if(!isPlaying())playCurrent()}})}
