@@ -403,6 +403,7 @@ body.mesa :is(#game,#mesaL)>#score{display:flex!important}
 .chip .spts{display:block}.chip .spts strong{font-size:18px}.chip .sbar{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin:5px 0 4px;overflow:hidden}.chip .sbar i{display:block;height:100%;background:var(--pc);border-radius:3px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .chip .smeta{display:block;font-size:12px;color:var(--mute)}
 .moremus{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}.moremus>summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center;list-style:none}.moremus>summary::-webkit-details-marker{display:none}.moremus>summary::after{content:' ▾';margin-left:6px}.moremus[open]>summary::after{content:' ▴'}
+#vOk,#place{display:none!important}
 </style>
 </head>
 <body>
@@ -718,14 +719,14 @@ let names=['',''];
 let LAST=null;try{LAST=JSON.parse(localStorage.getItem('mm-last'))}catch(e){}
 if(LAST&&Array.isArray(LAST.names)&&LAST.names.length>=2)names=LAST.names.slice(0,10).map(n=>String(n||'').slice(0,18));
 function drawPlayers(){
-  $('players').innerHTML=names.map((n,i)=>`<div class="prow"><input type="text" data-i="${i}" placeholder="${FUN[i%FUN.length]}" value="${esc(n)}" maxlength="18" aria-label="Nombre ${i+1}" style="border-left:6px solid ${COLORS[i]}"><button class="sec" data-rm="${i}" aria-label="Quitar" ${names.length<=2?'disabled':''}>×</button></div>`).join('');
+  $('players').innerHTML=names.map((n,i)=>`<div class="prow"><input type="text" data-i="${i}" placeholder="Jugador o equipo ${i+1}" value="${esc(n)}" maxlength="18" aria-label="Nombre ${i+1}" style="border-left:6px solid ${COLORS[i]}"><button class="sec" data-rm="${i}" aria-label="Quitar" ${names.length<=2?'disabled':''}>×</button></div>`).join('');
   $('addP').disabled=names.length>=10;
 }
 $('players').addEventListener('input',e=>{if(e.target.dataset.i!==undefined)names[+e.target.dataset.i]=e.target.value});
 $('players').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==undefined&&names.length>2){names.splice(+r,1);drawPlayers()}});
 $('addP').onclick=()=>{names.push('');drawPlayers();$('players').querySelector(`[data-i="${names.length-1}"]`).focus()};
 const unlockAudio=()=>{try{if(GR&&AC&&AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}try{audio.play().catch(()=>{});audio.pause()}catch(e){}};
-function readCfg(){try{localStorage.setItem('mm-last',JSON.stringify({names,goal:$('goal').value,len:$('optLen').value,com:$('optC').value,mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value,djm:(document.querySelector('[name=djm]:checked')||{value:'mesa'}).value}))}catch(e){}return{len:+$('optLen').value,names:names.map((n,i)=>n.trim()||FUN[i%FUN.length]),mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value,goal:+$('goal').value,com:+$('optC').value,dj:(document.querySelector('[name=djm]:checked')||{value:'mesa'}).value==='dj'}}
+function readCfg(){try{localStorage.setItem('mm-last',JSON.stringify({names,goal:$('goal').value,len:$('optLen').value,com:$('optC').value,mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value,djm:(document.querySelector('[name=djm]:checked')||{value:'mesa'}).value}))}catch(e){}return{len:+$('optLen').value,names:names.map((n,i)=>n.trim()||`Jugador ${i+1}`),mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value,goal:+$('goal').value,com:+$('optC').value,dj:(document.querySelector('[name=djm]:checked')||{value:'mesa'}).value==='dj'}}
 function makeGame(c){const ns=c.names;let deck=shuffle(CARDS.map((_,i)=>i));const mode=c.mode;
   return{mode,players:ns.map((n,i)=>({n,pts:0,f:c.com,tl:mode==='sep'?[{c:deck.pop(),o:i}]:[]})),line:mode==='shared'?[{c:deck.pop(),o:-1}]:[],
      cfg:c,goal:c.goal,com:c.com,dj:c.dj,len:c.len||30,plays:0,aus:null,au:null,deck,cur:Math.floor(Math.random()*ns.length),card:null,phase:'listen',pick:null,chal:null,res:null,guessed:false}}
@@ -950,7 +951,7 @@ function render(){const y0=scrollY;
   $('phaseHint').textContent=hint;
   const pb=$('placeBar');pb.classList.toggle('hidden',S.phase!=='listen'||watcher);
   if(S.phase==='listen'){$('place').disabled=S.pick===null;
-    $('placeMsg').textContent=S.pick===null?'Tocá un “+” en la línea para elegir dónde va la carta.':`Va ${whereText(tl,S.pick)}. ¿La colocás?`}
+    $('placeMsg').textContent=S.pick===null?'Tocá un “+” en la línea y la carta queda puesta ahí.':`Va ${whereText(tl,S.pick)}. ¿La colocás?`}
   const pickable=(S.phase==='listen'||S.phase==='chalpick')&&!watcher;
   {const row=$('extRow'),nt=$('extNotes');row.innerHTML='';nt.innerHTML='';for(const a of $('acts').querySelectorAll('a.btn.sp,a.btn.yt'))row.appendChild(a);for(const e of $('acts').querySelectorAll('#spNote,.note.judge'))nt.appendChild(e);$('extLab').classList.toggle('hidden',!row.children.length);$('extLinks').classList.toggle('hidden',!row.children.length&&!nt.children.length)}
   let h='';for(let g=0;g<=tl.length;g++){
@@ -1071,8 +1072,8 @@ function markView(){const L=vLine();
   $('vPos').textContent=L.length?`${V.idx+1} de ${L.length}`:'';$('vPrev').disabled=V.idx<=0;$('vNext').disabled=V.idx>=L.length-1}
 let vT;$('rail').addEventListener('scroll',()=>{clearTimeout(vT);vT=setTimeout(()=>{const rail=$('rail'),c=rail.scrollLeft+rail.clientWidth/2;let best=0,bd=1e9;
   for(const s of rail.querySelectorAll('[data-k]')){const d=Math.abs(s.offsetLeft+s.offsetWidth/2-c);if(d<bd){bd=d;best=+s.dataset.k}}if(best!==V.idx){V.idx=best;markView()}},80)});
-$('rail').addEventListener('click',e=>{const gb=e.target.closest('button[data-g]');
-  if(gb&&!gb.disabled&&placing()){sfx('tick');const g=+gb.dataset.g;if(NET&&!NET.host)act({k:'gap',g});else{if(S.phase==='listen')S.pick=g;else if(g!==S.pick)S.chal.gap=g;save()}markGaps();const rail=$('rail'),sl=gb.parentElement;rail.scrollTo({left:sl.offsetLeft-(rail.clientWidth-sl.offsetWidth)/2,behavior:'smooth'});return}
+let tapT=null;$('rail').addEventListener('click',e=>{const gb=e.target.closest('button[data-g]');
+  if(gb&&!gb.disabled&&placing()){sfx('tick');const g=+gb.dataset.g;if(NET&&!NET.host)act({k:'gap',g});else{if(S.phase==='listen')S.pick=g;else if(g!==S.pick)S.chal.gap=g;save()}markGaps();const rail=$('rail'),sl=gb.parentElement;rail.scrollTo({left:sl.offsetLeft-(rail.clientWidth-sl.offsetWidth)/2,behavior:'smooth'});clearTimeout(tapT);tapT=setTimeout(()=>{if(placing())$('vOk').click()},280);return}
   const s=e.target.closest('.slide');if(s&&+s.dataset.k!==V.idx)goTo(+s.dataset.k)});
 $('ruler').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(+b.dataset.k)});
 $('vPrev').onclick=()=>goTo(V.idx-1);$('vNext').onclick=()=>goTo(V.idx+1);
