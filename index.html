@@ -411,6 +411,8 @@ body.mesa :is(#game,#mesaL)>#score{display:flex!important}
 .mobile-menu nav{position:absolute;top:calc(100% + 6px);left:0;width:min(260px,calc(100vw - 32px));padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0009}
 .mobile-menu nav button{display:block;width:100%;padding:8px 12px;background:none;border-radius:8px;text-align:left}
 .mobile-menu nav button:is(:hover,:focus-visible){background:var(--line)}
+#finish{display:none!important}
+body.ingame header{flex-wrap:nowrap}body.ingame header .logo{font-size:clamp(20px,7vw,28px);white-space:nowrap;min-width:0}
 </style>
 </head>
 <body>
@@ -734,9 +736,24 @@ $('players').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==und
 $('addP').onclick=()=>{names.push('');drawPlayers();$('players').querySelector(`[data-i="${names.length-1}"]`).focus()};
 const unlockAudio=()=>{try{if(GR&&AC&&AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}try{audio.play().catch(()=>{});audio.pause()}catch(e){}};
 function readCfg(){try{localStorage.setItem('mm-last',JSON.stringify({names,goal:$('goal').value,len:$('optLen').value,com:$('optC').value,mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value,djm:(document.querySelector('[name=djm]:checked')||{value:'mesa'}).value}))}catch(e){}return{len:+$('optLen').value,names:names.map((n,i)=>n.trim()||`Jugador ${i+1}`),mode:(document.querySelector('[name=mode]:checked')||{value:'sep'}).value,goal:+$('goal').value,com:+$('optC').value,dj:(document.querySelector('[name=djm]:checked')||{value:'mesa'}).value==='dj'}}
-function makeGame(c){const ns=c.names;let deck=shuffle(CARDS.map((_,i)=>i));const mode=c.mode;
-  return{mode,players:ns.map((n,i)=>({n,pts:0,f:c.com,tl:mode==='sep'?[{c:deck.pop(),o:i}]:[]})),line:mode==='shared'?[{c:deck.pop(),o:-1}]:[],
-     cfg:c,goal:c.goal,com:c.com,dj:c.dj,len:c.len||30,plays:0,aus:null,au:null,deck,cur:Math.floor(Math.random()*ns.length),card:null,phase:'listen',pick:null,chal:null,res:null,guessed:false}}
+const SEENK='mm-seen';function seenGet(){try{return JSON.parse(localStorage.getItem(SEENK))||[]}catch(e){return[]}}
+function seenAdd(...ids){try{const a=seenGet().filter(x=>!ids.includes(x));a.push(...ids);localStorage.setItem(SEENK,JSON.stringify(a.slice(-Math.floor(CARDS.length*.75))))}catch(e){}}
+// Mazo 100% al azar, pero: primero salen las que hace más tiempo que no salen en este celular, y no repite artista ni 3 de la misma década seguidas.
+function buildDeck(){const seen=seenGet(),rank=new Map(seen.map((c,i)=>[c,i+1]));
+  const fresh=shuffle(CARDS.map((_,i)=>i).filter(i=>!rank.has(i)));
+  const old=seen.filter(i=>i<CARDS.length);const top=[...fresh];
+  // las ya vistas van al fondo, en bloques mezclados de las más viejas a las más recientes
+  for(let k=0;k<old.length;k+=40)top.unshift(...shuffle(old.slice(k,k+40)));
+  // variedad: el mismo artista no vuelve antes de 15 canciones y no salen dos seguidas de la misma década (si se puede)
+  const d=top,dec=i=>Math.floor(CARDS[i][1]/10),art=i=>CARDS[i][2].toLowerCase().split(/ (?:ft\.?|feat\.?|&|y|x) /)[0].trim();
+  for(let k=d.length-2;k>=0;k--){const near=new Set();for(let m=k+1;m<=Math.min(d.length-1,k+15);m++)near.add(art(d[m]));
+    const bad=x=>near.has(art(x))||dec(x)===dec(d[k+1]);
+    if(bad(d[k])){for(let j=k-1;j>=Math.max(0,k-40);j--){if(!bad(d[j])){[d[k],d[j]]=[d[j],d[k]];break}}}}
+  return d}
+function makeGame(c){const ns=c.names;let deck=buildDeck();const mode=c.mode;
+  const g={mode,players:ns.map((n,i)=>({n,pts:0,f:c.com,tl:mode==='sep'?[{c:deck.pop(),o:i}]:[]})),line:mode==='shared'?[{c:deck.pop(),o:-1}]:[],
+     cfg:c,goal:c.goal,com:c.com,dj:c.dj,len:c.len||30,plays:0,aus:null,au:null,deck,cur:Math.floor(Math.random()*ns.length),card:null,phase:'listen',pick:null,chal:null,res:null,guessed:false};
+  seenAdd(...g.players.flatMap(p=>p.tl.map(x=>x.c)),...g.line.map(x=>x.c));return g}
 $('start').onclick=()=>{unlockAudio();netLeave();S=makeGame(readCfg());newCard();show('game');turnIntro();if(!hoOpen())maybeAuto()};
 $('btnResume').onclick=()=>{unlockAudio();S=load();if(S&&S.net)netHostResume();show(S.phase==='over'?'end':'game');if(S.phase==='listen')resolveLink(S.card);maybeAuto()};
 const wipe=()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}};
@@ -748,13 +765,13 @@ $('backGame').onclick=()=>show('game');
 const quitTxt=()=>NET&&!NET.host?'Salir':'Terminar';
 function openQuit(){const host=NET&&NET.host,cli=NET&&!NET.host;
   $('quitTitle').textContent=cli?'¿Salir de la partida online?':host?'¿Terminar la partida para todos?':'¿Terminar la partida?';
-  $('quitTxt').textContent=cli?'Los demás siguen jugando. Podés volver a unirte con el mismo código.':host?'Se termina en todos los celulares y se pierden los puntos.':'Se pierden los puntos y la línea del tiempo de esta partida.';
+  $('quitTxt').textContent=cli?'Los demás siguen jugando. Podés volver a unirte con el mismo código.':host?'Se termina en todos los celulares y se pierden los puntos.':'Se termina la partida y se ven los resultados.';
   $('quitYes').textContent=cli?'Sí, salir':'Sí, terminar';$('quitDlg').classList.remove('hidden');$('quitNo').focus({preventScroll:true})}
 const closeQuit=()=>{$('quitDlg').classList.add('hidden');$('quit').focus({preventScroll:true})};
 $('quit').onclick=openQuit;$('quitNo').onclick=closeQuit;
 $('quitDlg').addEventListener('click',e=>{if(e.target.id==='quitDlg')closeQuit()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quitDlg').classList.contains('hidden'))closeQuit()});
-$('quitYes').onclick=()=>{$('quitDlg').classList.add('hidden');stopAudio();netLeave(true);wipe();S=null;show('setup')};
+$('quitYes').onclick=()=>{$('quitDlg').classList.add('hidden');stopAudio();if(!NET&&S&&S.players.some(p=>p.pts>0||(p.tl||[]).length>1)){S.phase='over';save();show('end');return}netLeave(true);wipe();S=null;show('setup')};
 
 const mobileMenu=$('mobileMenu'),menuToggle=mobileMenu.querySelector('summary');
 mobileMenu.addEventListener('click',event=>{
@@ -796,7 +813,7 @@ const fits=(tl,gap,y)=>(gap===0||Y(tl[gap-1])<=y)&&(gap===tl.length||y<=Y(tl[gap
 function insertSorted(tl,item){let i=tl.findIndex(x=>Y(x)>Y(item));if(i<0)i=tl.length;tl.splice(i,0,item)}
 function newCard(){
   if(!S.deck.length){S.phase='over';save();return}
-  stopAudio();S.card=S.deck.pop();S.phase=S.dj?'cover':'listen';S.back=false;S.plays=0;S.aus=null;S.pick=null;S.chal=null;S.res=null;S.guessed=false;save();
+  stopAudio();S.card=S.deck.pop();seenAdd(S.card);S.phase=S.dj?'cover':'listen';S.back=false;S.plays=0;S.aus=null;S.pick=null;S.chal=null;S.res=null;S.guessed=false;save();
   resolveLink(S.card);if(S.deck.length)resolveLink(S.deck[S.deck.length-1]);
 }
 function whereText(tl,g){const n=tl.length,ys=tl.map(Y);return n===0?'como primera carta':g===0?`antes de ${ys[0]}`:g===n?`después de ${ys[n-1]}`:`entre ${ys[g-1]} y ${ys[g]}`}
@@ -998,7 +1015,7 @@ $('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 });
 function doBtn(id,ds){const b={id,dataset:ds};if(id==='skip'&&!NET)setTimeout(()=>toast('Comodín usado: ¡carta nueva!',COLORS[S.cur]),50);
   if(false){}
-  else if(b.id==='skip'&&P().f>0&&S.deck.length){P().f--;stopAudio();S.card=S.deck.pop();S.pick=null;S.plays=0;S.aus=null;if(!NET)wantAuto=S.card;resolveLink(S.card);if(S.deck.length)resolveLink(S.deck[S.deck.length-1]);save();render();maybeAuto()}
+  else if(b.id==='skip'&&P().f>0&&S.deck.length){P().f--;stopAudio();S.card=S.deck.pop();seenAdd(S.card);S.pick=null;S.plays=0;S.aus=null;if(!NET)wantAuto=S.card;resolveLink(S.card);if(S.deck.length)resolveLink(S.deck[S.deck.length-1]);save();render();maybeAuto()}
   else if(false){}
   else if(b.id==='rev')reveal();
   else if(b.id==='guess'){P().f=Math.min(5,P().f+1);S.guessed=true;save();render()}
